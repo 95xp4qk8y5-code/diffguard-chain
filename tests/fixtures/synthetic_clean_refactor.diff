@@ -1,0 +1,23 @@
+diff --git a/programs/toy_vault/src/lib.rs b/programs/toy_vault/src/lib.rs
+index 7777777..8888888 100644
+--- a/programs/toy_vault/src/lib.rs
++++ b/programs/toy_vault/src/lib.rs
+@@ -10,6 +10,8 @@ pub fn compute_fee(amount: u64, bps: u64) -> Result<u64> {
+-    let fee = amount.checked_mul(bps).ok_or(ErrorCode::Overflow)?;
++    // Clean refactor: keep checked arithmetic andSigner guard intact
++    let fee = amount.checked_mul(bps).ok_or(ErrorCode::Overflow)?;
++    let net = amount.checked_sub(fee).ok_or(ErrorCode::Underflow)?;
+     Ok(net)
+ }
+diff --git a/contracts/ToyVault.sol b/contracts/ToyVault.sol
+index 9999999..aaaaaaa 100644
+--- a/contracts/ToyVault.sol
++++ b/contracts/ToyVault.sol
+@@ -10,5 +10,6 @@ contract ToyVault {
+-    function pause() external onlyOwner {
++    // Clean refactor: preserve onlyOwner and emit event
++    function pause() external onlyOwner {
+         paused = true;
++        emit Paused(msg.sender);
+     }
+ }

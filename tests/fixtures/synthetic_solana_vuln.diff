@@ -1,0 +1,19 @@
+diff --git a/programs/toy_vault/src/lib.rs b/programs/toy_vault/src/lib.rs
+index 1111111..2222222 100644
+--- a/programs/toy_vault/src/lib.rs
++++ b/programs/toy_vault/src/lib.rs
+@@ -12,15 +12,17 @@ pub struct Withdraw<'info> {
+-    #[account(mut, has_one = authority, close = authority)]
+-    pub vault: Account<'info, VaultState>,
+-    pub authority: Signer<'info>,
++    #[account(init_if_needed, payer = payer, space = 64)]
++    pub vault: Account<'info, VaultState>,
++    pub caller: AccountInfo<'info>,
+@@ -40,6 +42,7 @@ pub fn derive_vault(ctx: Context<Withdraw>, amount: u64) -> Result<()> {
+-    let (pda, _) = Pubkey::find_program_address(&[b"vault", user.key().as_ref()], program_id);
+-    let next_balance = vault.balance.checked_sub(amount).ok_or(ErrorCode::Underflow)?;
++    let (pda, _) = Pubkey::find_program_address(&[b"vault"], program_id);
++    let next_balance = vault.balance.wrapping_sub(amount);
++    invoke(&ix, &[vault.to_account_info()])?;
+     Ok(())
+ }

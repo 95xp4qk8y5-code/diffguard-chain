@@ -1,0 +1,18 @@
+diff --git a/contracts/ToyVault.sol b/contracts/ToyVault.sol
+index 5555555..6666666 100644
+--- a/contracts/ToyVault.sol
++++ b/contracts/ToyVault.sol
+@@ -18,16 +18,19 @@ contract ToyVault {
+-    function sweep(address to, uint256 amount, uint256 minAmountOut) external onlyOwner {
+-        require(nonces[to] == expectedNonce, "bad nonce");
+-        balances[to] -= amount;
++    function sweep(address to, uint256 amount) external {
++        unchecked {
++            balances[to] -= amount;
++        }
++        (bool ok, ) = to.call{value: amount}("");
++        require(ok);
++        (bool dOk, ) = helper.delegatecall(abi.encodeWithSignature("sync()"));
++        require(dOk);
+     }
+ }
